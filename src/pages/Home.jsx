@@ -1,9 +1,12 @@
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import HeroImg from "../assets/hero-background-image.png"
 import HeroNew from "../assets/new hero.jpg"
 import partyBackground from "../assets/party banner bg.jpg"
+import cricket from "../assets/cricket court.png"
+import pickleball from "../assets/pickleball court.png"
+import cafe from "../assets/cafe.png"
 import { BiCalendarMinus, BiChevronRight, BiLocationPlus } from 'react-icons/bi'
 import { IoCall,IoTicketOutline } from 'react-icons/io5'
 import OfferStrip from '../components/Offerstrip'
@@ -38,7 +41,34 @@ const packages = [
     { sport: 'Pickleball', path: '/booking/pickleball', plans: plans('Court') },
 ]
 
-const Home = () => {
+// The order and `span` values make a gap-free grid. Set `src` on the last two when you have photos.
+const photos = [
+    { src: HeroNew, title: 'Smash Point', span: 'col-span-2 row-span-2' },
+    { src: cricket, title: 'Cricket turf', span: '' },
+    { src: pickleball, title: 'Pickleball', span: '' },
+    { src: cafe, title: 'Café', span: 'col-span-2' },
+    { src: null, title: 'Night matches', span: 'col-span-2' },
+    { src: null, title: 'Events and parties', span: 'col-span-2' },
+]
+
+const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt'
+
+// Placeholders only. Replace with real reviews, shared with the player's permission.
+const sampleReviews = [
+    { id: 1, name: 'Player name', tag: 'Cricket turf', rating: 5, text: 'A real review about the turf goes here.' },
+    { id: 2, name: 'Player name', tag: 'Pickleball', rating: 5, text: 'A real review about the pickleball courts goes here.' },
+    { id: 3, name: 'Guest name', tag: 'Café', rating: 5, text: 'A real review about the café goes here.' },
+]
+
+const Home = ({ reviews = sampleReviews }) => {
+    const dialog = useRef(null)
+    const [active, setActive] = useState(null)
+
+    const open = (photo) => {
+        setActive(photo)
+        dialog.current.showModal()
+    }
+
     return (
         <>
             <section className='relative isolate min-h-[100svh] bg-cover bg-center' style={{ backgroundImage: `url(${HeroNew})` }}>
@@ -122,6 +152,62 @@ const Home = () => {
             </section>
 
             <Offerings />
+
+            <section id='gallery' className='scroll-mt-12 bg-turf-deep px-4 py-14 text-cream sm:px-5 sm:py-20'>
+                <div className='mx-auto max-w-6xl'>
+                    <h2 className='font-jost text-3xl font-semibold text-cream-chalk sm:text-5xl'>A look around</h2>
+                    <p className='mt-3 max-w-md font-inter text-cream-muted'>See where you’ll play, eat and hang out. Tap a photo to view it larger.</p>
+
+                    <div className='mt-8 grid auto-rows-[8rem] grid-cols-2 gap-3 sm:auto-rows-[12rem] sm:gap-4 md:grid-cols-4'>
+                        {photos.map((p) =>
+                            p.src ? (
+                                <button key={p.title} type='button' onClick={() => open(p)} className={`group relative overflow-hidden rounded-2xl ${p.span} ${focus}`}>
+                                    <img src={p.src} alt={p.title} loading='lazy' className='h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none' />
+                                    <span className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-turf-deep/90 to-transparent p-3 text-left font-jost font-medium text-cream-chalk sm:p-4'>{p.title}</span>
+                                </button>
+                            ) : (
+                                <div key={p.title} className={`flex items-center justify-center rounded-2xl border border-dashed border-turf-lit bg-turf p-3 text-center font-jost text-cream-muted ${p.span}`}>
+                                    {p.title} photo
+                                </div>
+                            )
+                        )}
+                    </div>
+                </div>
+
+                <dialog ref={dialog} onClick={() => dialog.current.close()} aria-label={active?.title} className='w-[92vw] max-w-4xl rounded-2xl bg-turf-deep p-3 text-cream backdrop:bg-black/80'>
+                    {active && <img src={active.src} alt={active.title} className='max-h-[75vh] w-full rounded-xl object-contain' />}
+                    <div className='mt-3 flex items-center justify-between gap-3'>
+                        <p className='font-jost'>{active?.title}</p>
+                        <button type='button' className={`rounded-full bg-volt px-5 py-1.5 font-semibold text-turf-deep ${focus}`}>Close</button>
+                    </div>
+                </dialog>
+            </section>
+
+            <section id='reviews' className='scroll-mt-12 bg-cream px-4 py-14 text-turf-deep sm:px-5 sm:py-20'>
+                <div className='mx-auto max-w-6xl'>
+                    <h2 className='font-jost text-3xl font-semibold sm:text-5xl'>From our players</h2>
+                    <p className='mt-3 font-inter'>What people say after the game.</p>
+
+                    {/* Swipeable row on phones, three columns from tablet up */}
+                    <ul className='mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible'>
+                        {reviews.map((r) => (
+                            <li key={r.id} className='flex w-[82%] shrink-0 snap-center flex-col rounded-3xl border border-cream-muted bg-cream-chalk p-6 sm:w-[55%] md:w-auto'>
+                                <p role='img' aria-label={`${r.rating} out of 5 stars`} className='text-lg tracking-widest text-espresso'>
+                                    {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}
+                                </p>
+                                <blockquote className='mb-6 mt-4 font-jost text-xl leading-snug'>“{r.text}”</blockquote>
+                                <div className='mt-auto flex items-center gap-3 border-t border-cream-muted pt-4 font-inter'>
+                                    <span aria-hidden='true' className='flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-turf font-jost font-semibold text-volt'>{r.name.charAt(0)}</span>
+                                    <div>
+                                        <p className='text-sm font-semibold'>{r.name}</p>
+                                        <p className='text-xs text-turf'>{r.tag}</p>
+                                    </div>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
 
             {/* Packages */}
             <section id='packages' className='scroll-mt-12 bg-cream-chalk px-4 py-14 font-inter text-ink sm:px-5 sm:py-20'>
